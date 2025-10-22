@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Login - Warranty Baba</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 50%, #eff6ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .brand-logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo-svg {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 4px 12px rgba(30, 58, 138, 0.2));
+        }
+
+        .brand-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e3a8a;
+            letter-spacing: -0.5px;
+        }
+
+        .test-container {
+            background: white;
+            padding: 48px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: #64748b;
+            line-height: 1.5;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 16px 18px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            color: #0f172a;
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .login-input::placeholder {
+            color: #94a3b8;
+        }
+
+        .send-otp-btn {
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(30, 58, 138, 0.3);
+            font-family: inherit;
+        }
+
+        .send-otp-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(30, 58, 138, 0.4);
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+        }
+
+        .send-otp-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .send-otp-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .result-container {
+            margin-top: 24px;
+        }
+
+        .test-result {
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .info {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        .test-cases {
+            margin-top: 32px;
+            padding: 24px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .test-cases h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-bottom: 16px;
+        }
+
+        .test-cases ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .test-cases li {
+            padding: 10px 0;
+            color: #475569;
+            font-size: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .test-cases li:last-child {
+            border-bottom: none;
+        }
+
+        .test-cases strong {
+            color: #1e3a8a;
+            font-weight: 600;
+            display: inline-block;
+            min-width: 70px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 32px;
+            padding: 12px 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .back-link:hover {
+            background: #eff6ff;
+            color: #1e40af;
+        }
+
+        .back-arrow {
+            font-size: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .test-container {
+                padding: 32px 24px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .page-subtitle {
+                font-size: 15px;
+            }
+
+            .brand-name {
+                font-size: 20px;
+            }
+
+            .brand-logo-svg {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brand-logo-container">
+                <svg class="brand-logo-svg" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="brandLogoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#1e3a8a;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="40" height="40" rx="8" fill="url(#brandLogoGradient)"/>
+                    <path d="M 10 15 L 17 23 L 30 10" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <text x="20" y="32" font-size="12" font-weight="bold" fill="white" text-anchor="middle">₹</text>
+                </svg>
+                <h2 class="brand-name">Warranty Baba</h2>
+            </div>
+        </div>
+
+        <div class="test-container">
+            <h1 class="page-title">Phone Login <span class="badge">Test Stage</span></h1>
+            <p class="page-subtitle">Enter your phone number or email address to receive an OTP for authentication.</p>
+            
+            <div class="login-form">
+                <input type="text" class="login-input" placeholder="Email or phone number (e.g., +919876543210)" id="loginInput">
+                <button class="send-otp-btn" id="sendOtpBtn" disabled>Send OTP</button>
+            </div>
+            
+            <div class="result-container">
+                <div id="result" class="test-result info">
+                    💡 Enter a phone number or email address to test the OTP system
+                </div>
+            </div>
+            
+            <div class="test-cases">
+                <h4>📋 Test Cases</h4>
+                <ul>
+                    <li><strong>Phone:</strong> +919876543210, +1234567890, 9876543210</li>
+                    <li><strong>Email:</strong> test@example.com, user@domain.org, name@gmail.com</li>
+                </ul>
+            </div>
+
+            <a href="warranty-baba.html" class="back-link">
+                <span class="back-arrow">←</span>
+                <span>Back to Main Login</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        class TestLoginForm {
+            constructor() {
+                this.loginInput = document.getElementById('loginInput');
+                this.sendOtpBtn = document.getElementById('sendOtpBtn');
+                this.resultDiv = document.getElementById('result');
+                
+                this.init();
+            }
+            
+            init() {
+                this.loginInput.addEventListener('input', () => {
+                    this.validateInput();
+                });
+                
+                this.sendOtpBtn.addEventListener('click', () => {
+                    this.handleSendOtp();
+                });
+            }
+            
+            validateInput() {
+                const input = this.loginInput.value.trim();
+                const type = this.detectInputType(input);
+                
+                if (type === null) {
+                    this.sendOtpBtn.disabled = true;
+                    this.resultDiv.className = 'test-result info';
+                    this.resultDiv.textContent = '💡 Enter a valid phone number or email address to test the OTP system';
+                } else if (type === 'phone') {
+                    this.sendOtpBtn.disabled = false;
+                    this.resultDiv.className = 'test-result success';
+                    this.resultDiv.textContent = `✅ Phone number detected: ${input}`;
+                } else if (type === 'email') {
+                    this.sendOtpBtn.disabled = false;
+                    this.resultDiv.className = 'test-result success';
+                    this.resultDiv.textContent = `✅ Email address detected: ${input}`;
+                }
+            }
+            
+            detectInputType(input) {
+                if (!input) return null;
+                
+                // Phone number regex: supports international format 
+                const phoneRegex = /^\+?\d{10,}$/;
+                // Email regex
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                
+                if (phoneRegex.test(input)) {
+                    return 'phone';
+                } else if (emailRegex.test(input)) {
+                    return 'email';
+                }
+                
+                return null;
+            }
+            
+            handleSendOtp() {
+                const input = this.loginInput.value.trim();
+                const type = this.detectInputType(input);
+                
+                this.sendOtpBtn.disabled = true;
+                this.sendOtpBtn.textContent = 'Sending...';
+                
+                setTimeout(() => {
+                    if (type === 'phone') {
+                        this.resultDiv.className = 'test-result success';
+                        this.resultDiv.textContent = `📱 OTP would be sent to phone: ${input} (Firebase Phone Auth)`;
+                    } else if (type === 'email') {
+                        this.resultDiv.className = 'test-result success';
+                        this.resultDiv.textContent = `📧 Mock OTP sent to email: ${input} (Code: 1234)`;
+                    }
+                    
+                    this.sendOtpBtn.textContent = 'OTP Sent ✓';
+                    
+                    setTimeout(() => {
+                        this.sendOtpBtn.disabled = false;
+                        this.sendOtpBtn.textContent = 'Send OTP';
+                    }, 3000);
+                }, 1000);
+            }
+        }
+        
+        // Initialize test form when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new TestLoginForm();
+        });
+    </script>
+</body>
+</html>

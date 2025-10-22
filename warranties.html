@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Warranties - Warranty Baba</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="warranties.css">
+</head>
+<body>
+    <div class="warranties-container">
+        <!-- Header -->
+        <header class="warranties-header">
+            <div class="header-left">
+                <button class="back-btn" id="backBtn" data-testid="back-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <img src="/Logo.png" alt="Warranty Baba Logo" class="header-logo-image">
+                <span class="header-logo-text">Warranty Baba</span>
+            </div>
+            <div class="header-right">
+                <button class="export-excel-btn" id="exportExcelBtn" data-testid="export-excel-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export to Excel
+                </button>
+                <button class="add-warranty-btn" id="addWarrantyBtn" data-testid="add-warranty-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Warranty
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="warranties-main">
+            <div class="page-title-section">
+                <h1 class="page-title">My Warranties</h1>
+                <p class="page-subtitle" id="warrantyCount" data-testid="warranty-count">Loading warranties...</p>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs" data-testid="filter-tabs">
+                <button class="filter-tab active" data-filter="all" data-testid="filter-all">All</button>
+                <button class="filter-tab" data-filter="active" data-testid="filter-active">Active</button>
+                <button class="filter-tab" data-filter="expiring" data-testid="filter-expiring">Expiring Soon</button>
+                <button class="filter-tab" data-filter="expired" data-testid="filter-expired">Expired</button>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState" data-testid="loading-state">
+                <div class="spinner"></div>
+                <p>Loading warranties...</p>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;" data-testid="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>No Warranties Yet</h3>
+                <p>Start scanning your warranty cards to track them here</p>
+                <button class="scan-now-btn" id="scanNowBtn" data-testid="scan-now-btn">Scan Warranty</button>
+            </div>
+
+            <!-- Warranties Grid -->
+            <div class="warranties-grid" id="warrantiesGrid" style="display: none;" data-testid="warranties-grid">
+                <!-- Warranty cards will be inserted here dynamically -->
+            </div>
+        </main>
+
+        <!-- Warranty Detail Modal -->
+        <div class="warranty-detail-modal" id="warrantyDetailModal" style="display: none;" data-testid="warranty-detail-modal">
+            <div class="detail-content">
+                <div class="detail-header">
+                    <h3 id="detailName" data-testid="detail-name">Warranty Name</h3>
+                    <button class="close-btn" id="closeDetailBtn" data-testid="close-detail-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="detail-body">
+                    <!-- Warranty Info -->
+                    <div class="info-section">
+                        <div class="info-item">
+                            <span class="info-label">Expiration Date</span>
+                            <span class="info-value" id="detailExpiration" data-testid="detail-expiration">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Status</span>
+                            <span class="info-value status" id="detailStatus" data-testid="detail-status">Active</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Created</span>
+                            <span class="info-value" id="detailCreated" data-testid="detail-created">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Images -->
+                    <div class="images-section">
+                        <h4>Warranty Images</h4>
+                        <div class="warranty-images">
+                            <div class="image-container">
+                                <p class="image-label">Front Side</p>
+                                <img id="detailFrontImage" data-testid="detail-front-image">
+                            </div>
+                            <div class="image-container" id="detailBackImageContainer" style="display: none;">
+                                <p class="image-label">Back Side</p>
+                                <img id="detailBackImage" data-testid="detail-back-image">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Extracted Text -->
+                    <div class="text-section" id="textSection">
+                        <h4>Extracted Text</h4>
+                        <div class="text-tabs">
+                            <button class="text-tab active" data-side="front" id="frontTextTab">Front Side</button>
+                            <button class="text-tab" data-side="back" id="backTextTab" style="display: none;">Back Side</button>
+                        </div>
+                        <div class="text-content">
+                            <pre id="detailText" data-testid="detail-text">No text extracted</pre>
+                        </div>
+                    </div>
+
+                    <!-- Notes -->
+                    <div class="notes-section" id="notesSection" style="display: none;">
+                        <h4>Notes</h4>
+                        <p id="detailNotes" data-testid="detail-notes"></p>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="detail-actions">
+                        <button class="detail-btn primary" id="editWarrantyBtn" data-testid="edit-warranty-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            Edit
+                        </button>
+                        <button class="detail-btn danger" id="deleteWarrantyBtn" data-testid="delete-warranty-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                            </svg>
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- Edit Warranty Modal -->
+        <div class="edit-warranty-modal" id="editWarrantyModal" style="display: none;" data-testid="edit-warranty-modal">
+            <div class="edit-content">
+                <div class="edit-header">
+                    <h3>Edit Warranty</h3>
+                    <button class="close-btn" id="closeEditBtn" data-testid="close-edit-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+
+                <form class="edit-form" id="editWarrantyForm">
+                    <div class="form-group">
+                        <label for="editName">Warranty Name</label>
+                        <input type="text" id="editName" name="name" required data-testid="edit-name-input" placeholder="Enter warranty name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editExpirationDate">Expiration Date</label>
+                        <input type="date" id="editExpirationDate" name="expirationDate" required data-testid="edit-expiration-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editFrontImageUrl">Front Image URL</label>
+                        <input type="url" id="editFrontImageUrl" name="frontImageUrl" data-testid="edit-front-image-url" placeholder="https://example.com/image.jpg">
+                        <p class="form-hint">Or upload a new image:</p>
+                        <input type="file" id="editFrontImageFile" accept="image/*" data-testid="edit-front-image-file">
+                        <div class="image-preview" id="frontImagePreview"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editBackImageUrl">Back Image URL (Optional)</label>
+                        <input type="url" id="editBackImageUrl" name="backImageUrl" data-testid="edit-back-image-url" placeholder="https://example.com/image.jpg">
+                        <p class="form-hint">Or upload a new image:</p>
+                        <input type="file" id="editBackImageFile" accept="image/*" data-testid="edit-back-image-file">
+                        <div class="image-preview" id="backImagePreview"></div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="form-btn secondary" id="cancelEditBtn" data-testid="cancel-edit-btn">Cancel</button>
+                        <button type="submit" class="form-btn primary" data-testid="save-edit-btn">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                <polyline points="7 3 7 8 15 8"></polyline>
+                            </svg>
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    <!-- SheetJS Library for Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script type="module" src="warranties.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Warranty Baba</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+    <div class="home-container">
+        <!-- Header -->
+        <header class="home-header">
+            <div class="header-left">
+                <img src="/Logo.png" alt="Warranty Baba Logo" class="header-logo-image">
+                <span class="header-logo-text">Warranty Baba</span>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span class="user-email" id="userEmail" data-testid="user-email">user@example.com</span>
+                </div>
+                <button class="download-records-btn" id="downloadRecordsBtn" data-testid="download-records-btn" title="Download Login Records">📊 Download Records</button>
+                <button class="logout-btn" id="logoutBtn" data-testid="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="home-main">
+            <div class="welcome-section">
+                <h1 class="welcome-title">Welcome to Warranty Baba!</h1>
+                <p class="welcome-subtitle" id="welcomeMessage" data-testid="welcome-message">Your warranty guardian</p>
+            </div>
+
+            <!-- Feature Cards Grid -->
+            <div class="feature-grid">
+                <div class="feature-card" id="scanReceiptsCard" data-testid="feature-scan-receipts" style="cursor: pointer;">
+                    <div class="feature-icon">📱</div>
+                    <h3 class="feature-title">Scan Receipts</h3>
+                    <p class="feature-description">Quickly scan and store your purchase receipts</p>
+                </div>
+
+                <div class="feature-card" data-testid="feature-track-warranties">
+                    <div class="feature-icon">⏰</div>
+                    <h3 class="feature-title">Track Warranties</h3>
+                    <p class="feature-description">Never miss a warranty expiration date</p>
+                </div>
+
+                <div class="feature-card" data-testid="feature-service-centers">
+                    <div class="feature-icon">🔧</div>
+                    <h3 class="feature-title">Service Centers</h3>
+                    <p class="feature-description">Connect with nearby service centers easily</p>
+                </div>
+
+                <div class="feature-card" data-testid="feature-smart-alerts">
+                    <div class="feature-icon">🔔</div>
+                    <h3 class="feature-title">Smart Alerts</h3>
+                    <p class="feature-description">Get notified before warranties expire</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- SheetJS Library for Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <script type="module" src="home.js"></script>
+</body>
+</html>

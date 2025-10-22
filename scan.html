@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Receipt - Warranty Baba</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Cropper.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <link rel="stylesheet" href="scan.css">
+</head>
+<body>
+    <div class="scan-container">
+        <!-- Header -->
+        <header class="scan-header">
+            <button class="back-btn" id="backBtn" data-testid="back-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+            </button>
+            <div class="header-logo">
+                <img src="/Logo.png" alt="Warranty Baba Logo" class="header-logo-image">
+                <span class="header-logo-text">Warranty Baba</span>
+            </div>
+            <div class="header-spacer"></div>
+        </header>
+
+        <!-- Camera Preview Area -->
+        <main class="camera-preview" id="cameraPreview">
+            <div class="preview-placeholder" id="previewPlaceholder">
+                <div class="placeholder-icon">📸</div>
+                <p class="placeholder-text">Position receipt within frame</p>
+                <p class="scan-side-indicator" id="scanSideIndicator">Scan Front Side</p>
+            </div>
+            <canvas id="cameraCanvas" style="display: none;"></canvas>
+            <img id="capturedImage" alt="Captured receipt" style="display: none;" data-testid="captured-image">
+            <video id="cameraVideo" autoplay playsinline style="display: none;" data-testid="camera-video"></video>
+        </main>
+
+        <!-- Mode Selection Bar -->
+        <div class="mode-selection" id="modeSelection" data-testid="mode-selection">
+            <button class="mode-btn" data-mode="whiteboard">Whiteboard</button>
+            <button class="mode-btn" data-mode="book">Book</button>
+            <button class="mode-btn active" data-mode="document">Document</button>
+            <button class="mode-btn" data-mode="id-card">ID card</button>
+            <button class="mode-btn" data-mode="business-card">Business card</button>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar" id="actionBar" data-testid="action-bar">
+            <button class="action-icon-btn" id="galleryBtn" data-testid="gallery-btn" title="Choose from gallery">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+            </button>
+            
+            <button class="action-icon-btn" id="multiPageBtn" data-testid="multi-page-btn" title="Multi-page scan">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+            </button>
+            
+            <button class="shutter-btn" id="shutterBtn" data-testid="shutter-btn">
+                <div class="shutter-inner"></div>
+            </button>
+            
+            <button class="action-icon-btn" id="flashBtn" data-testid="flash-btn" title="Toggle flash">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flash-icon">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flash-off-icon" style="display: none;">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+            </button>
+            
+            <button class="action-icon-btn" id="settingsBtn" data-testid="settings-btn" title="Settings">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 1v6m0 6v6M5.6 5.6l4.2 4.2m4.2 4.2l4.2 4.2M1 12h6m6 0h6M5.6 18.4l4.2-4.2m4.2-4.2l4.2-4.2"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Processing Modal -->
+        <div class="processing-modal" id="processingModal" style="display: none;" data-testid="processing-modal">
+            <div class="processing-content">
+                <div class="spinner"></div>
+                <p class="processing-text">Extracting text from image...</p>
+                <p class="processing-subtext" id="progressText">Initializing OCR...</p>
+            </div>
+        </div>
+
+        <!-- Text Confirmation Modal -->
+        <div class="text-confirm-modal" id="textConfirmModal" style="display: none;" data-testid="text-confirm-modal">
+            <div class="modal-content">
+                <div class="modal-icon">📝</div>
+                <h3 id="confirmTitle">Confirm Extracted Text</h3>
+                <p id="confirmSubtitle">Please review and edit if needed</p>
+                <div class="extracted-text-container">
+                    <div class="text-label">
+                        <span class="text-label-title">Extracted Text</span>
+                        <span class="text-char-count" id="charCount">0 characters</span>
+                    </div>
+                    <textarea id="extractedTextArea" class="extracted-textarea" rows="8" placeholder="Extracted text will appear here..."></textarea>
+                    <div class="text-warning" id="textWarning">
+                        <span class="text-warning-icon">⚠️</span>
+                        <span>No text was extracted. You can rescan or continue anyway.</span>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn secondary" id="rescanBtn" data-testid="rescan-btn">
+                        🔄 Rescan
+                    </button>
+                    <button class="modal-btn primary" id="confirmTextBtn" data-testid="confirm-text-btn">
+                        ✓ Yes, Correct
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Scan Back Side Prompt -->
+        <div class="back-side-modal" id="backSideModal" style="display: none;" data-testid="back-side-modal">
+            <div class="modal-content">
+                <div class="modal-icon">🔄</div>
+                <h3>Front Side Scanned!</h3>
+                <p>Now let's scan the back side of the warranty card</p>
+                <div class="modal-actions">
+                    <button class="modal-btn secondary" id="skipBackBtn" data-testid="skip-back-btn">Skip Back Side</button>
+                    <button class="modal-btn primary" id="scanBackBtn" data-testid="scan-back-btn">Scan Back Side</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Crop Modal -->
+        <div class="crop-modal" id="cropModal" style="display: none;" data-testid="crop-modal">
+            <div class="crop-content">
+                <div class="crop-header">
+                    <h3 id="cropTitle">Crop Front Side</h3>
+                    <button class="close-btn" id="closeCropBtn" data-testid="close-crop-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="crop-container">
+                    <img id="cropImage" data-testid="crop-image">
+                </div>
+                <div class="crop-actions">
+                    <button class="crop-btn" id="rotateCropBtn" data-testid="rotate-crop-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                        Rotate
+                    </button>
+                    <button class="crop-btn" id="resetCropBtn" data-testid="reset-crop-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                        </svg>
+                        Reset
+                    </button>
+                    <button class="crop-btn primary" id="applyCropBtn" data-testid="apply-crop-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Apply
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Warranty Details Modal -->
+        <div class="warranty-modal" id="warrantyModal" style="display: none;" data-testid="warranty-modal">
+            <div class="warranty-content">
+                <div class="warranty-header">
+                    <h3>Save Warranty Details</h3>
+                </div>
+                
+                <div class="warranty-preview">
+                    <div class="preview-images">
+                        <div class="preview-side">
+                            <p class="side-label">Front Side</p>
+                            <img id="frontPreview" data-testid="front-preview">
+                        </div>
+                        <div class="preview-side" id="backPreviewContainer" style="display: none;">
+                            <p class="side-label">Back Side</p>
+                            <img id="backPreview" data-testid="back-preview">
+                        </div>
+                    </div>
+                </div>
+                
+                <form class="warranty-form" id="warrantyForm" data-testid="warranty-form">
+                    <div class="form-group">
+                        <label for="warrantyName">Warranty Name *</label>
+                        <input type="text" id="warrantyName" placeholder="e.g., Samsung TV Warranty" required data-testid="warranty-name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="expirationDate">Expiration Date *</label>
+                        <input type="date" id="expirationDate" required data-testid="expiration-date">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="warrantyNotes">Notes (Optional)</label>
+                        <textarea id="warrantyNotes" placeholder="Add any additional notes..." rows="3" data-testid="warranty-notes"></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="form-btn secondary" id="cancelWarrantyBtn" data-testid="cancel-warranty-btn">Cancel</button>
+                        <button type="submit" class="form-btn primary" data-testid="save-warranty-btn">Save Warranty</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Success Modal -->
+        <div class="success-modal" id="successModal" style="display: none;" data-testid="success-modal">
+            <div class="modal-content">
+                <div class="modal-icon success">✓</div>
+                <h3>Warranty Saved!</h3>
+                <p>Your warranty has been saved successfully</p>
+                <div class="modal-actions">
+                    <button class="modal-btn secondary" id="goHomeBtn" data-testid="go-home-btn">Go to Home</button>
+                    <button class="modal-btn primary" id="scanAnotherBtn" data-testid="scan-another-btn">Scan Another</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden file input -->
+        <input type="file" id="fileInput" accept="image/*" hidden data-testid="file-input">
+    </div>
+
+    <!-- Tesseract.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Cropper.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <script src="scan.js"></script>
+</body>
+</html>
